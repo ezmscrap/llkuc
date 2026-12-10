@@ -7,7 +7,7 @@ classoption:
   - b5paper
   - openany
 toc: true
-toc-depth: 3
+toc-depth: 2
 numbersections: true
 linkcolor: "RoyalBlue"
 urlcolor: "RoyalBlue"
@@ -18,4 +18,4 @@ geometry:
   - inner=18mm
   - outer=14mm
 header-includes:
-  - \"\\setcounter{tocdepth}{3}\"
+  - \"\\setcounter{tocdepth}{2}\"
