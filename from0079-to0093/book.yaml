@@ -7,7 +7,8 @@ classoption:
   - b5paper
   - openany
 toc: true
-toc-depth: 2
+# book クラスでは章が深度0、節が深度1（1.2まで）。
+toc-depth: 1
 numbersections: true
 linkcolor: "RoyalBlue"
 urlcolor: "RoyalBlue"
@@ -17,5 +18,3 @@ geometry:
   - bottom=18mm
   - inner=18mm
   - outer=14mm
-header-includes:
-  - \"\\setcounter{tocdepth}{2}\"

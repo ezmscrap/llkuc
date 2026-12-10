@@ -68,6 +68,7 @@ pandoc \
   --metadata-file=book.yaml \
   --resource-path="$resource_path" \
   --toc \
+  --toc-depth=1 \
   --number-sections \
   --top-level-division=chapter \
   --lua-filter=styles/two-column.lua \
