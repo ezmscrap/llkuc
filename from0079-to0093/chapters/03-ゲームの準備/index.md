@@ -8,7 +8,7 @@
 
 テーブルプレイヤ１プレイヤ２プレイヤ４プレイヤ３ＧＭマスタースクリーンシナリオルールブック
 
-![](../../assets/figures/document-pict-001.png)
+![図1 ゲームの準備](../../assets/figures/document-pict-001.png)
 
-図**1:**ゲームの準備
+
 
