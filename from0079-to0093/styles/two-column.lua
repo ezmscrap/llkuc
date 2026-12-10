@@ -41,6 +41,27 @@ function Pandoc(document)
       end
     elseif block.t == 'Table' and columns_open then
       table.insert(result, compact_table(block))
+    elseif block.t == 'Figure' and columns_open then
+      -- multicols cannot place ordinary figure floats. Keep the image in
+      -- the text flow, just like images without a Markdown caption.
+      -- Leave room for the chapter heading and caption on chapter pages.
+      block = block:walk({Image = function(image)
+        if not image.attributes.width and not image.attributes.height then
+          image.attributes.height = '120mm'
+        end
+        return image
+      end})
+      table.insert(result, raw('\\begin{center}'))
+      for _, content in ipairs(block.content) do
+        table.insert(result, content)
+      end
+      if block.caption and #block.caption.long > 0 then
+        table.insert(result, raw('\\par\\small'))
+        for _, caption in ipairs(block.caption.long) do
+          table.insert(result, caption)
+        end
+      end
+      table.insert(result, raw('\\end{center}'))
     else
       table.insert(result, block)
     end
