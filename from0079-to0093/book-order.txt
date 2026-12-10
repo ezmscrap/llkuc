@@ -26,6 +26,8 @@ chapters/05-キャラクタ制作/09-その他のデータ.md
 chapters/06-戦闘ルール/index.md
 chapters/06-戦闘ルール/01-イニシアティブ決定フェイズ.md
 chapters/06-戦闘ルール/02-先攻フェイズと後攻フェイズ.md
+chapters/06-戦闘ルール/03-個人行動フェイズ.md
+chapters/06-戦闘ルール/04-特殊な行動.md
 chapters/07-戦闘後の処理/index.md
 chapters/07-戦闘後の処理/01-能力と技能の錬度の向上.md
 chapters/07-戦闘後の処理/02-出撃判定とレベルアップ.md

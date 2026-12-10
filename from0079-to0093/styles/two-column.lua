@@ -9,11 +9,6 @@ local function raw(tex)
   return pandoc.RawBlock('latex', tex)
 end
 
-local function chapter_number(header)
-  local text = pandoc.utils.stringify(header.content)
-  return tonumber(text:match('^%s*(%d+)'))
-end
-
 local function ruled_table(table_block)
   local latex = pandoc.write(pandoc.Pandoc({table_block}), 'latex')
   -- Only separate body rows; retain the existing header and outer rules.
@@ -46,6 +41,7 @@ end
 
 function Pandoc(document)
   local result = {}
+  local chapter_number = 0
 
   for _, block in ipairs(document.blocks) do
     if block.t == 'Header' and block.level == 1 then
@@ -55,8 +51,11 @@ function Pandoc(document)
       end
 
       table.insert(result, block)
-      local number = chapter_number(block)
-      if number and number >= 1 and number <= 9 then
+      if not block.classes:includes('unnumbered') then
+        chapter_number = chapter_number + 1
+      end
+      if not block.classes:includes('unnumbered')
+          and chapter_number >= 1 and chapter_number <= 9 then
         table.insert(result, raw('\\begin{multicols*}{2}'))
         columns_open = true
       end
