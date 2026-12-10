@@ -14,8 +14,20 @@ local function chapter_number(header)
   return tonumber(text:match('^%s*(%d+)'))
 end
 
-local function compact_table(table_block)
+local function ruled_table(table_block)
   local latex = pandoc.write(pandoc.Pandoc({table_block}), 'latex')
+  -- Only separate body rows; retain the existing header and outer rules.
+  latex = latex:gsub('(\\endlastfoot\n)(.-)(\\end{longtable})',
+    function(head, body, tail)
+      body = body:gsub('\\\\\n', '\\\\\n\\midrule[0.3pt]\n')
+      body = body:gsub('\\midrule%[0%.3pt%]\n(%s*)$', '%1')
+      return head .. body .. tail
+    end)
+  return latex
+end
+
+local function compact_table(table_block)
+  local latex = ruled_table(table_block)
   latex = latex:gsub('^{\\def\\LTcaptype{none} %% do not increment counter\n', '')
   latex = latex:gsub('\\begin{longtable}%[%]%{', '\\begin{tabular}{')
   latex = latex:gsub('\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n', '')
@@ -28,7 +40,6 @@ local function compact_table(table_block)
     latex = latex:gsub('\\begin{tabular}{@{}ll@{}}',
       '\\begin{tabularx}{\\linewidth}{@{}l>{\\raggedright\\arraybackslash}X@{}}')
     latex = latex:gsub('\\end{tabular}', '\\end{tabularx}')
-    latex = latex:gsub('\n特技 &', '\n\\midrule[0.3pt]\n特技 &')
   end
   return raw('\\begin{center}\\footnotesize\n' .. latex .. '\n\\end{center}')
 end
@@ -51,6 +62,10 @@ function Pandoc(document)
       end
     elseif block.t == 'Table' and columns_open then
       table.insert(result, compact_table(block))
+    elseif block.t == 'Table' then
+      -- Raw LaTeX tables still need Pandoc's longtable template setup.
+      document.meta.tables = true
+      table.insert(result, raw(ruled_table(block)))
     elseif block.t == 'Figure' and columns_open then
       -- multicols cannot place ordinary figure floats. Keep the image in
       -- the text flow, just like images without a Markdown caption.
