@@ -28,6 +28,7 @@ local function compact_table(table_block)
     latex = latex:gsub('\\begin{tabular}{@{}ll@{}}',
       '\\begin{tabularx}{\\linewidth}{@{}l>{\\raggedright\\arraybackslash}X@{}}')
     latex = latex:gsub('\\end{tabular}', '\\end{tabularx}')
+    latex = latex:gsub('\n特技 &', '\n\\midrule[0.3pt]\n特技 &')
   end
   return raw('\\begin{center}\\footnotesize\n' .. latex .. '\n\\end{center}')
 end
