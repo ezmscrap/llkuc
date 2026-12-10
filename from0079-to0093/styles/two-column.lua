@@ -20,6 +20,15 @@ local function compact_table(table_block)
   latex = latex:gsub('\\begin{longtable}%[%]%{', '\\begin{tabular}{')
   latex = latex:gsub('\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n', '')
   latex = latex:gsub('\\end{longtable}\n}', '\\bottomrule\n\\end{tabular}')
+  local cells = table_block.head.rows[1] and table_block.head.rows[1].cells
+  if cells and #cells == 2
+      and pandoc.utils.stringify(cells[1].contents) == '項目'
+      and pandoc.utils.stringify(cells[2].contents) == '技能・特技' then
+    -- Career skills must wrap within the current column.
+    latex = latex:gsub('\\begin{tabular}{@{}ll@{}}',
+      '\\begin{tabularx}{\\linewidth}{@{}l>{\\raggedright\\arraybackslash}X@{}}')
+    latex = latex:gsub('\\end{tabular}', '\\end{tabularx}')
+  end
   return raw('\\begin{center}\\footnotesize\n' .. latex .. '\n\\end{center}')
 end
 
