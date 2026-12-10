@@ -27,8 +27,10 @@ chapters/06-戦闘ルール/index.md
 chapters/06-戦闘ルール/01-イニシアティブ決定フェイズ.md
 chapters/06-戦闘ルール/02-先攻フェイズと後攻フェイズ.md
 chapters/07-戦闘後の処理/index.md
-chapters/07-戦闘後の処理/01-功績ポイントの計算.md
-chapters/07-戦闘後の処理/02-熟練度の上昇.md
+chapters/07-戦闘後の処理/01-能力と技能の錬度の向上.md
+chapters/07-戦闘後の処理/02-出撃判定とレベルアップ.md
+chapters/07-戦闘後の処理/03-功績ポイントの計算.md
+chapters/07-戦闘後の処理/04-熟練度の上昇.md
 chapters/08-特技の詳細/index.md
 chapters/08-特技の詳細/01-ＭＳ格闘熟練.md
 chapters/08-特技の詳細/02-ＭＳ射撃熟練.md
