@@ -1,9 +1,10 @@
 chapters/00-前書き.md
 chapters/01-前提/index.md
 chapters/02-はじめに/index.md
-chapters/02-はじめに/01-充実したキャラクタ制作.md
-chapters/02-はじめに/02-戦闘時諸行動とルールのスリム化.md
-chapters/02-はじめに/03-プレイヤにも熟練を促すシステム.md
+chapters/02-はじめに/01-統一された判定法.md
+chapters/02-はじめに/02-充実したキャラクタ制作.md
+chapters/02-はじめに/03-戦闘時諸行動とルールのスリム化.md
+chapters/02-はじめに/04-プレイヤにも熟練を促すシステム.md
 chapters/03-ゲームの準備/index.md
 chapters/03-ゲームの準備/01-ゲームマスター.md
 chapters/03-ゲームの準備/02-プレイヤ.md
