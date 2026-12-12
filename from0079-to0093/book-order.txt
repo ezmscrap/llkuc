@@ -56,4 +56,6 @@ chapters/10-ニュータイプ/01-共感レベル.md
 chapters/10-ニュータイプ/02-強化人間レベル.md
 chapters/10-ニュータイプ/03-NT成功.md
 chapters/11-イベント/index.md
-chapters/12-チャート/index.md
+chapters/12-シナリオ/index.md
+chapters/12-シナリオ/01-一年戦争前半の例.md
+chapters/13-チャート/index.md
