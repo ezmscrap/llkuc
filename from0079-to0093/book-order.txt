@@ -51,4 +51,9 @@ chapters/08-特技の詳細/14-先読み.md
 chapters/08-特技の詳細/15-遠隔操作熟練.md
 chapters/08-特技の詳細/16-対艦戦熟練.md
 chapters/09-PADの詳細/index.md
-chapters/10-チャート/index.md
+chapters/10-ニュータイプ/index.md
+chapters/10-ニュータイプ/01-共感レベル.md
+chapters/10-ニュータイプ/02-強化人間レベル.md
+chapters/10-ニュータイプ/03-NT成功.md
+chapters/11-イベント/index.md
+chapters/12-チャート/index.md
