@@ -1,4 +1,4 @@
--- Put chapters 1--9 in two columns without using LaTeX's global twocolumn
+-- Put chapters 1--12 in two columns without using LaTeX's global twocolumn
 -- mode. Pandoc writes Markdown tables as longtable, which cannot be used
 -- inside multicols. For these chapters, emit a compact non-floating tabular
 -- instead so that the table remains in the surrounding text flow.
@@ -55,11 +55,17 @@ function Pandoc(document)
         chapter_number = chapter_number + 1
       end
       if not block.classes:includes('unnumbered')
-          and chapter_number >= 1 and chapter_number <= 9 then
+          and chapter_number >= 1 and chapter_number <= 12 then
         table.insert(result, raw('\\begin{multicols*}{2}'))
         columns_open = true
       end
     elseif block.t == 'Table' and columns_open then
+      if chapter_number >= 10 then
+        -- Tables in the newly columnized chapters must wrap to column width.
+        for _, colspec in ipairs(block.colspecs) do
+          colspec[2] = 1 / #block.colspecs
+        end
+      end
       table.insert(result, compact_table(block))
     elseif block.t == 'Table' then
       -- Raw LaTeX tables still need Pandoc's longtable template setup.
