@@ -1,7 +1,6 @@
--- Put chapters 1--12 in two columns without using LaTeX's global twocolumn
--- mode. Pandoc writes Markdown tables as longtable, which cannot be used
--- inside multicols. For these chapters, emit a compact non-floating tabular
--- instead so that the table remains in the surrounding text flow.
+-- Chapters 1--12 use native two-column output with breakable supertabular
+-- tables. Chapter 13 uses one column and longtable. Both repeat headers and
+-- share the same content-aware column widths.
 
 local columns_open = false
 local prepare_table
@@ -28,12 +27,23 @@ local function ruled_table(table_block)
   return '\\begingroup\n' .. setup .. latex .. '\n\\endgroup'
 end
 
-local function compact_table(table_block)
+local function column_table(table_block)
   local latex = ruled_table(table_block)
   latex = latex:gsub('{\\def\\LTcaptype{none} %% do not increment counter\n', '')
-  latex = latex:gsub('\\begin{longtable}%[%]%{', '\\begin{tabular}{')
-  latex = latex:gsub('\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n', '')
-  latex = latex:gsub('\\end{longtable}\n}', '\\bottomrule\n\\end{tabular}')
+  local converted
+  latex, converted = latex:gsub(
+    '\\begin{longtable}%[%]%{(.-)\\toprule\\noalign{}\n(.-)'
+      .. '\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n',
+    function(specification, header)
+      return '\\tablehead{\\toprule\n' .. header .. '}\n'
+        .. '\\tabletail{\\bottomrule}\n'
+        .. '\\begin{supertabular}{' .. specification
+    end)
+  assert(converted == 1, 'Unexpected Pandoc table format')
+  latex = latex:gsub('\\end{longtable}\n}', '\\end{supertabular}')
+  -- Account for separator rules as well as cell heights when splitting.
+  latex = latex:gsub('\\midrule%[0%.3pt%]\n',
+    '\\midrule[0.3pt]\n\\shrinkheight{\\dimexpr\\aboverulesep+\\belowrulesep+0.3pt\\relax}\n')
   return raw('\\begin{center}\\footnotesize\n' .. latex .. '\n\\end{center}')
 end
 
@@ -129,29 +139,24 @@ function Pandoc(document)
 
   for _, block in ipairs(document.blocks) do
     if block.t == 'Header' and block.level == 1 then
-      if columns_open then
-        table.insert(result, raw('\\end{multicols*}'))
-        columns_open = false
-      end
-
-      table.insert(result, block)
       if not block.classes:includes('unnumbered') then
         chapter_number = chapter_number + 1
       end
-      if not block.classes:includes('unnumbered')
-          and chapter_number >= 1 and chapter_number <= 12 then
-        table.insert(result, raw('\\begin{multicols*}{2}'))
-        columns_open = true
+      local two_columns = not block.classes:includes('unnumbered')
+        and chapter_number >= 1 and chapter_number <= 12
+      if two_columns ~= columns_open then
+        table.insert(result, raw(two_columns and '\\twocolumn' or '\\onecolumn'))
+        columns_open = two_columns
       end
+      table.insert(result, block)
     elseif block.t == 'Table' and columns_open then
-      table.insert(result, compact_table(block))
+      table.insert(result, column_table(block))
     elseif block.t == 'Table' then
       -- Raw LaTeX tables still need Pandoc's longtable template setup.
       document.meta.tables = true
       table.insert(result, raw(ruled_table(block)))
     elseif block.t == 'Figure' and columns_open then
-      -- multicols cannot place ordinary figure floats. Keep the image in
-      -- the text flow, just like images without a Markdown caption.
+      -- Keep illustrations in the text flow within their column.
       -- Leave room for the chapter heading and caption on chapter pages.
       block = block:walk({Image = function(image)
         if not image.attributes.width and not image.attributes.height then
@@ -173,10 +178,6 @@ function Pandoc(document)
     else
       table.insert(result, block)
     end
-  end
-
-  if columns_open then
-    table.insert(result, raw('\\end{multicols*}'))
   end
 
   document.blocks = result

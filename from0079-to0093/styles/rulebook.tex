@@ -15,7 +15,11 @@
 \usepackage{titlesec}
 \usepackage{hyperref}
 \usepackage{etoolbox}
-\usepackage{multicol}
+\makeatletter
+\providecommand\input@path{}
+\g@addto@macro\input@path{{styles/vendor/supertabular/}}
+\makeatother
+\usepackage{supertabular}
 \usepackage{calc}
 
 % Scratch lengths for content-aware table widths and unbroken headers.
@@ -27,7 +31,7 @@
 \setlength{\parskip}{0.35\baselineskip}
 % 本文の行間。1.00 が標準で、値を大きくすると行間が広がる。
 \linespread{1.12}\selectfont
-% 二段組のカラム間隔。multicol 環境にも適用される。
+% 二段組のカラム間隔。
 \setlength{\columnsep}{7mm}
 \setcounter{secnumdepth}{3}
 
@@ -44,6 +48,6 @@
   {0.5ex}
   {}
 
-% The two-column sections themselves are opened by styles/two-column.lua.
-% It closes the multicols environment around a longtable, so tables remain
-% where they occur in the text instead of forcing a page break.
+% styles/two-column.lua switches to native two-column output for chapters
+% 1--12, using supertabular to repeat headings across columns and pages.
+% Chapter 13 uses one-column longtable output.
