@@ -4,13 +4,20 @@
 -- instead so that the table remains in the surrounding text flow.
 
 local columns_open = false
+local prepare_table
 
 local function raw(tex)
   return pandoc.RawBlock('latex', tex)
 end
 
 local function ruled_table(table_block)
+  local setup = prepare_table(table_block)
   local latex = pandoc.write(pandoc.Pandoc({table_block}), 'latex')
+  local column = 0
+  latex = latex:gsub('p{%([^)]*%) %* \\real{[%d%.]+}}', function()
+    column = column + 1
+    return 'p{\\csname llkucWidth' .. column .. '\\endcsname}'
+  end)
   -- Only separate body rows; retain the existing header and outer rules.
   latex = latex:gsub('(\\endlastfoot\n)(.-)(\\end{longtable})',
     function(head, body, tail)
@@ -18,24 +25,15 @@ local function ruled_table(table_block)
       body = body:gsub('\\midrule%[0%.3pt%]\n(%s*)$', '%1')
       return head .. body .. tail
     end)
-  return latex
+  return '\\begingroup\n' .. setup .. latex .. '\n\\endgroup'
 end
 
 local function compact_table(table_block)
   local latex = ruled_table(table_block)
-  latex = latex:gsub('^{\\def\\LTcaptype{none} %% do not increment counter\n', '')
+  latex = latex:gsub('{\\def\\LTcaptype{none} %% do not increment counter\n', '')
   latex = latex:gsub('\\begin{longtable}%[%]%{', '\\begin{tabular}{')
   latex = latex:gsub('\\endhead\n\\bottomrule\\noalign{}\n\\endlastfoot\n', '')
   latex = latex:gsub('\\end{longtable}\n}', '\\bottomrule\n\\end{tabular}')
-  local cells = table_block.head.rows[1] and table_block.head.rows[1].cells
-  if cells and #cells == 2
-      and pandoc.utils.stringify(cells[1].contents) == '項目'
-      and pandoc.utils.stringify(cells[2].contents) == '技能・特技' then
-    -- Career skills must wrap within the current column.
-    latex = latex:gsub('\\begin{tabular}{@{}ll@{}}',
-      '\\begin{tabularx}{\\linewidth}{@{}l>{\\raggedright\\arraybackslash}X@{}}')
-    latex = latex:gsub('\\end{tabular}', '\\end{tabularx}')
-  end
   return raw('\\begin{center}\\footnotesize\n' .. latex .. '\n\\end{center}')
 end
 
@@ -83,6 +81,48 @@ local function fit_columns_to_content(table_block)
   end
 end
 
+
+-- Measure headers in the actual table font, reserve their unbroken widths,
+-- then distribute the remaining space in proportion to the cell contents.
+prepare_table = function(table_block)
+  fit_columns_to_content(table_block)
+  local headers = table_block.head.rows[1]
+  if not headers then
+    headers = table_block.bodies[1] and table_block.bodies[1].body[1]
+  end
+  local measure = {'\\setlength{\\llkucMinimum}{0pt}'}
+  for index in ipairs(table_block.colspecs) do
+    local cell = headers and headers.cells[index]
+    local label = cell and pandoc.write(pandoc.Pandoc({
+      pandoc.Plain({pandoc.Str(pandoc.utils.stringify(cell.contents))})
+    }), 'latex'):gsub('%s+$', '') or ''
+    table.insert(measure, '\\settowidth{\\llkucMeasure}{' .. label .. '}')
+    table.insert(measure, '\\addtolength{\\llkucMeasure}{1pt}')
+    table.insert(measure, '\\expandafter\\edef\\csname llkucMin' .. index
+      .. '\\endcsname{\\the\\llkucMeasure}')
+    table.insert(measure, '\\addtolength{\\llkucMinimum}{\\llkucMeasure}')
+    if cell then
+      cell.contents = {pandoc.Plain({pandoc.RawInline('latex', '\\mbox{' .. label .. '}')})}
+    end
+  end
+  local padding = tostring(2 * (#table_block.colspecs - 1))
+  local measurement = table.concat(measure, '\n') .. '\n'
+  local available = '\\dimexpr\\linewidth-' .. padding .. '\\tabcolsep\\relax'
+  local setup = measurement
+  for _, adjustment in ipairs({'\\small', '\\footnotesize', '\\setlength{\\tabcolsep}{1.5pt}'}) do
+    setup = setup .. '\\ifdim\\llkucMinimum>' .. available .. '\n'
+      .. adjustment .. '\n' .. measurement .. '\\fi\n'
+  end
+  setup = setup .. '\\setlength{\\llkucRemaining}{\\linewidth-'
+    .. padding .. '\\tabcolsep-\\llkucMinimum}\n'
+  for index, spec in ipairs(table_block.colspecs) do
+    setup = setup .. '\\setlength{\\llkucMeasure}{\\llkucRemaining * \\real{'
+      .. string.format('%.6f', spec[2]) .. '} + \\csname llkucMin' .. index .. '\\endcsname}\n'
+      .. '\\expandafter\\edef\\csname llkucWidth' .. index .. '\\endcsname{\\the\\llkucMeasure}\n'
+  end
+  return setup
+end
+
 function Pandoc(document)
   local result = {}
   local chapter_number = 0
@@ -104,16 +144,8 @@ function Pandoc(document)
         columns_open = true
       end
     elseif block.t == 'Table' and columns_open then
-      if chapter_number >= 10 then
-        -- Fit the table to the column, giving longer content more space.
-        fit_columns_to_content(block)
-      end
       table.insert(result, compact_table(block))
     elseif block.t == 'Table' then
-      if chapter_number == 13 then
-        -- Charts use the full page width with content-proportional columns.
-        fit_columns_to_content(block)
-      end
       -- Raw LaTeX tables still need Pandoc's longtable template setup.
       document.meta.tables = true
       table.insert(result, raw(ruled_table(block)))
