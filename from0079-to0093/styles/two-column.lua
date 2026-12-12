@@ -39,6 +39,50 @@ local function compact_table(table_block)
   return raw('\\begin{center}\\footnotesize\n' .. latex .. '\n\\end{center}')
 end
 
+local function fit_columns_to_content(table_block)
+  local widths = {}
+  for index in ipairs(table_block.colspecs) do
+    widths[index] = 1
+  end
+
+  local function measure_rows(rows)
+    for _, row in ipairs(rows) do
+      local column = 1
+      for _, cell in ipairs(row.cells) do
+        local longest = 0
+        for line in (pandoc.utils.stringify(cell.contents) .. '\n'):gmatch('(.-)\n') do
+          local length = 0
+          for _, codepoint in utf8.codes(line) do
+            -- Japanese characters take roughly twice the width of Latin text.
+            length = length + (codepoint >= 0x2E80 and 2 or 1)
+          end
+          longest = math.max(longest, length)
+        end
+        local span = cell.col_span
+        for index = column, column + span - 1 do
+          widths[index] = math.max(widths[index], longest / span)
+        end
+        column = column + span
+      end
+    end
+  end
+
+  measure_rows(table_block.head.rows)
+  for _, body in ipairs(table_block.bodies) do
+    measure_rows(body.head)
+    measure_rows(body.body)
+  end
+  measure_rows(table_block.foot.rows)
+
+  local total = 0
+  for _, width in ipairs(widths) do
+    total = total + width
+  end
+  for index, colspec in ipairs(table_block.colspecs) do
+    colspec[2] = widths[index] / total
+  end
+end
+
 function Pandoc(document)
   local result = {}
   local chapter_number = 0
@@ -61,10 +105,8 @@ function Pandoc(document)
       end
     elseif block.t == 'Table' and columns_open then
       if chapter_number >= 10 then
-        -- Tables in the newly columnized chapters must wrap to column width.
-        for _, colspec in ipairs(block.colspecs) do
-          colspec[2] = 1 / #block.colspecs
-        end
+        -- Fit the table to the column, giving longer content more space.
+        fit_columns_to_content(block)
       end
       table.insert(result, compact_table(block))
     elseif block.t == 'Table' then
