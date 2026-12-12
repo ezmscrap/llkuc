@@ -3,7 +3,6 @@ author: "Circle LLK"
 lang: ja-JP
 documentclass: book
 classoption:
-  - pandoc
   - b5paper
   - openany
 toc: true

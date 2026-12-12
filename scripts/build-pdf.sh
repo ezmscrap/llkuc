@@ -6,6 +6,10 @@ book_root="$repository_root/from0079-to0093"
 output_directory="$repository_root/output/pdf"
 output_file="$output_directory/llkuc-rulebook.pdf"
 
+# Find the vendored package by its declared name, without a path in \usepackage.
+# The trailing colon retains TeX's default search paths when TEXINPUTS is unset.
+export TEXINPUTS="$book_root/styles/vendor/supertabular:${TEXINPUTS:-}"
+
 # BasicTeX may be installed system-wide, where luaotfload cannot write its
 # cache as an ordinary user. Keep that cache inside this working copy.
 export TEXMFVAR="$repository_root/.cache/texmf-var"
