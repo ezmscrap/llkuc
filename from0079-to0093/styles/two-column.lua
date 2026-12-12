@@ -110,6 +110,10 @@ function Pandoc(document)
       end
       table.insert(result, compact_table(block))
     elseif block.t == 'Table' then
+      if chapter_number == 13 then
+        -- Charts use the full page width with content-proportional columns.
+        fit_columns_to_content(block)
+      end
       -- Raw LaTeX tables still need Pandoc's longtable template setup.
       document.meta.tables = true
       table.insert(result, raw(ruled_table(block)))
